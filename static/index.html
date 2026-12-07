@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+
+    <title>小吾粘贴板</title>
+
+    <link rel="icon" type="image/svg+xml" href="favicon.svg"/>
+    <link rel="stylesheet" type="text/css" href="style/solarized_dark-8.4.css"/>
+    <link rel="stylesheet" type="text/css" href="style/main.css"/>
+
+    <script type="text/javascript" src="jquery-3.7.1.min.js"></script>
+    <script type="text/javascript" src="highlight-8.4.min.js"></script>
+    <script type="text/javascript" src="application.js"></script>
+
+    <meta name="robots" content="noindex,nofollow"/>
+
+    <script type="text/javascript">
+      hljs.initHighlightingOnLoad();
+      var app = null;
+      // Handle pops
+      var handlePop = function(evt) {
+        var path = evt.target.location.pathname;
+        if (path === '/') { app.newDocument(true); }
+        else { app.loadDocument(path.substring(1, path.length)); }
+      };
+      // Set up the pop state to handle loads, skipping the first load
+      // to make chrome behave like others:
+      // http://code.google.com/p/chromium/issues/detail?id=63040
+      setTimeout(function() {
+        window.onpopstate = function(evt) {
+          try { handlePop(evt); } catch(err) { /* not loaded yet */ }
+        };
+      }, 1000);
+      // Construct app and load initial path
+      $(function() {
+        app = new Haste('小吾粘贴板', {});
+        handlePop({ target: window });
+      });
+    </script>
+  </head>
+
+  <body>
+    <ul id="messages"></ul>
+
+    <div id="actionbar">
+      <div class="logo">
+        <a href="/about.md"><b>小吾</b>粘贴板</a>
+      </div>
+
+      <div class="actions">
+        <b id="save-button" class="button" title="保存"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg><span class="btn-label">保存</span></b>
+        <b id="new-button" class="button" title="新建"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg><span class="btn-label">新建</span></b>
+        <b id="copy-link-button" class="button" title="复制链接"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg><span class="btn-label">链接</span></b>
+        <b id="copy-text-button" class="button" title="复制全文"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="btn-label">全文</span></b>
+        <b id="download-button" class="button" title="下载"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg><span class="btn-label">下载</span></b>
+        <b id="duplicate-button" class="button" title="复制并编辑"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg><span class="btn-label">编辑</span></b>
+        <b id="raw-button" class="button" title="原文"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg><span class="btn-label">原文</span></b>
+      </div>
+
+      <div id="expire-row" class="meta-row">
+        <label for="expire-select">有效期</label>
+        <select id="expire-select">
+          <option value="0" selected>永久</option>
+          <option value="3600">1 小时</option>
+          <option value="86400">1 天</option>
+          <option value="604800">7 天</option>
+          <option value="2592000">30 天</option>
+        </select>
+      </div>
+      <div id="doc-meta" class="meta-row" style="display: none;"></div>
+
+      <div class="tooltip" style="display: none;">
+        <div class="tooltip-label"></div>
+        <div class="tooltip-shortcut"></div>
+      </div>
+    </div>
+
+    <div id="linenos"></div>
+
+    <pre id="pastebox-pre" class="pastebox" style="display: none;" tabindex="0"><code></code></pre>
+    <!-- 输入框默认可见（不要加 display:none 再由 JS 显示）；查看粘贴时
+         由 JS 立即隐藏，见 application.js loadDocument。 -->
+    <textarea id="pastebox-textarea" class="pastebox" spellcheck="false" placeholder="把文字或代码粘贴到这里，点「保存」生成分享链接…"></textarea>
+  </body>
+
+</html>

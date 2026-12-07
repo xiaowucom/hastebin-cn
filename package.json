@@ -1,0 +1,55 @@
+{
+  "author": {
+    "name": "小吾",
+    "url": "https://github.com/xiaowucom/hastebin-cn"
+  },
+  "bin": {
+    "haste-server": "./server.js"
+  },
+  "bugs": {
+    "url": "https://github.com/xiaowucom/hastebin-cn/issues"
+  },
+  "dependencies": {
+    "busboy": "0.2.x",
+    "connect": "3.3.x",
+    "connect-route": "0.1.x",
+    "json5": "0.4.x",
+    "st": "0.5.x",
+    "winston": "0.9.x"
+  },
+  "description": "小吾粘贴板：中文粘贴分享服务，带有效期、一键复制与下载。基于 Haste (MIT) 二开。",
+  "devDependencies": {
+    "mocha": "*",
+    "should": "*"
+  },
+  "directories": {
+    "lib": "./lib"
+  },
+  "engines": {
+    "node": ">=16.0.0",
+    "npm": ">=8.0.0"
+  },
+  "keywords": [
+    "paste",
+    "pastebin",
+    "hastebin"
+  ],
+  "license": "MIT",
+  "main": "haste",
+  "name": "hastebin-cn",
+  "optionalDependencies": {
+    "memcache": "0.3.x",
+    "pg": "4.3.x",
+    "redis": "0.12.x",
+    "redis-url": "0.3.x"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/xiaowucom/hastebin-cn"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "mocha -r should spec/*"
+  },
+  "version": "1.0.0"
+}

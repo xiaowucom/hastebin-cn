@@ -1,0 +1,48 @@
+{
+  // The host and port to listen on.
+  host: "0.0.0.0",
+  port: 7777,
+
+  // Length of the paste identifier in URL.
+  keyLength: 7,
+
+  keyGenerator: {
+    type: "phonetic"
+  },
+
+  storage: {
+    type: "file",
+    // Path relative to the current working directory.
+    path: "./data"
+  },
+
+  // Static documents to serve (e.g. http://hastebin.com/about.md) in addition
+  // to static assets. Relative file paths are resolved from the package
+  // directory. These documents will never expire.
+  // 注意：key 写 "about" 不带后缀——前端打开 /about.md 时会先去掉后缀，
+  // 再按 /documents/about 来取；key 写成 "about.md" 反而取不到。
+  documents: {
+    about: "./about.md"
+  },
+
+  // Maximum paste size in kilobytes.
+  pasteMaxSize: 384,
+
+  // Settings for static assets cache; see https://github.com/isaacs/st#usage.
+  staticCache: {
+    content: {
+      max: 2097152,   // How much memory to use on caching contents (in bytes).
+      maxAge: 86400,  // How long to cache contents for (in seconds).
+      cacheControl: "public, max-age=86400"
+    }
+  },
+
+  // Logging preferences; see https://github.com/winstonjs/winston#working-with-transports.
+  logging: [
+    {
+      level: "verbose",
+      type: "Console",
+      colorize: true
+    }
+  ]
+}

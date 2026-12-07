@@ -1,0 +1,190 @@
+/* 小吾粘贴板：深色编辑器 + 松绿点缀，系统字体，零外部请求。 */
+
+html {
+  height: 100%; }
+
+body, code, pre, textarea, ul {
+  margin: 0;
+  padding: 0; }
+
+body {
+  padding: 1.5rem 3.2rem;
+  height: 100%;
+  box-sizing: border-box;
+  background: #0e1f1a;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+
+.pastebox {
+  width: 100%;
+  height: 100%;
+  resize: none;
+  overflow-x: auto; /* 长行在框内横向滚动，不撑大页面 */
+  font-family: ui-monospace, "SF Mono", Monaco, Consolas, "Liberation Mono", Menlo, Courier, monospace;
+  font-size: 0.9em;
+  line-height: 1.6;
+  -moz-tab-size: 4;
+  -o-tab-size: 4;
+  tab-size: 4;
+  color: #e8ede9;
+  background: transparent;
+  border: 0;
+  outline: none; }
+
+.pastebox > code {
+  padding: 0;
+  font-family: inherit;
+  font-size: inherit; }
+
+#pastebox-textarea::placeholder {
+  color: #5b7a6b; }
+
+#linenos {
+  position: absolute;
+  top: 1.5rem;
+  left: 0;
+  width: 2.2rem;
+  z-index: -1000;
+  color: #5b7a6b;
+  font-family: ui-monospace, "SF Mono", Monaco, Consolas, "Liberation Mono", Menlo, Courier, monospace;
+  font-size: 0.9em;
+  line-height: 1.6;
+  text-align: right; }
+
+#actionbar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: +900;
+  color: #e8ede9;
+  border-radius: 0 0 0 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35); }
+
+.logo {
+  padding: 0.8em 1em;
+  padding-bottom: 0.4em;
+  text-align: center;
+  background: #1e6b4f; }
+
+.logo > a {
+  font-size: 1.5em;
+  line-height: 1;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  color: #ffffff;
+  opacity: 0.92; }
+  .logo > a b {
+    font-weight: 700; }
+  .logo > a:hover {
+    opacity: 1; }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 0.3em 0.4em;
+  background: #16382b; }
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0.55em 0.45em;
+  opacity: 0.35;
+  font-size: 0.85em;
+  font-weight: 400;
+  white-space: nowrap; }
+  .button svg {
+    width: 1.25em;
+    height: 1.25em;
+    flex: none; }
+  .button.enabled {
+    opacity: 0.85; }
+  .button.enabled:hover {
+    cursor: pointer;
+    opacity: 1;
+    color: #9fd4b6; }
+
+.meta-row {
+  padding: 0.5em 0.9em;
+  background: #122b21;
+  font-size: 0.78em;
+  line-height: 1.5;
+  color: #9db8a9;
+  text-align: center; }
+  .meta-row label {
+    margin-right: 0.4em;
+    color: #c8d8cc; }
+  .meta-row select {
+    padding: 0.25em 0.4em;
+    font-size: 1em;
+    color: #e8ede9;
+    background: #1e6b4f;
+    border: 1px solid #2e7d5f;
+    border-radius: 6px;
+    outline: none; }
+
+.tooltip, #messages li {
+  padding: 0.8em 1.2em;
+  background: #16382b;
+  font-size: 0.8em;
+  line-height: 1.5em; }
+
+.tooltip-label, #messages li {
+  color: #e8ede9;
+  font-weight: bold; }
+
+.tooltip-shortcut {
+  opacity: 0.7;
+  font-weight: normal; }
+
+#messages {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  margin: 0 0 0 -25%;
+  padding: 0;
+  width: 50%;
+  z-index: +1000; }
+  #messages li {
+    margin: 0 auto;
+    list-style: none;
+    border-radius: 0 0 8px 8px; }
+  #messages li.info {
+    background: rgba(30, 107, 79, 0.92); }
+  #messages li.error {
+    background: rgba(120, 20, 0, 0.88); }
+
+/* 手机端：操作栏改为通栏，两行排布；编辑器字号 16px 防 iOS 自动放大。
+   注意：顶部留白不要小于 10.5rem——移动端 Chrome 下，输入框首行离通栏
+   操作栏太近时，placeholder 会以错误编码绘制成乱码（实测 8.6rem 会复现，
+   10.5rem 正常）；行号 top 须与 body padding-top 保持一致。 */
+@media (max-width: 640px) {
+  body {
+    padding: 10.5rem 1rem 1rem 2.6rem; }
+  #linenos {
+    top: 10.5rem;
+    width: 1.9rem;
+    font-size: 1em; }
+  .pastebox {
+    font-size: 1em; }
+  #actionbar {
+    left: 0;
+    right: 0;
+    border-radius: 0;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35); }
+  .logo {
+    padding: 0.6em 0.8em 0.35em;
+    text-align: left; }
+    .logo > a {
+      font-size: 1.25em; }
+  .actions {
+    justify-content: flex-start;
+    padding: 0.2em 0.3em; }
+  .button {
+    padding: 0.5em 0.4em; }
+  #messages {
+    width: 92%;
+    margin-left: -46%; }
+}
